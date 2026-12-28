@@ -1,0 +1,12 @@
+# PyTorch can also be preinstalled for a specific CPU or CUDA platform.
+torch>=2.11
+islpy
+cmake>=3.20
+ninja
+
+# Build and runtime requirements of the pinned MLIR Python bindings.
+nanobind>=2.9,<3
+PyYAML>=5.4,<=6.0.3
+typing_extensions>=4.12.2
+numpy>=2.1,<=2.5.4
+ml_dtypes>=0.5,<=0.6

@@ -1,0 +1,24 @@
+name: Codegen
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  dialect-ops:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests/codegen -p test_codegen_guard.py
+      - name: Check changed generators
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            BASE=$(git hash-object -t tree --stdin </dev/null)
+          fi
+          python3 scripts/check_codegen.py --range "$BASE" HEAD

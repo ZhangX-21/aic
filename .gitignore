@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.cache/
+
+# build artifacts
+build/
+build_early/
+*.so
+*.o
+.ninja_deps
+.ninja_log
+build.ninja
+
+# Local environments and test output
+.venv/
+.pytest_cache/
+*.egg-info/
+.coverage

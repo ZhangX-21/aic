@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="938" viewBox="0 0 1000 938" role="img" aria-labelledby="title desc">
+  <title id="title">AIC operator architecture for NVIDIA matrix multiplication</title>
+  <desc id="desc">Read the layers from top to bottom. Poly maps a contraction in a graph and Direct matches a standalone product. Both use the same scheduler, lowering and kernel generator. The graph uses GpuProgram and the standalone path uses MatmulProgram. The runtime binds and launches either program.</desc>
+  <defs>
+    <style>
+      text {font-family:Inter,"Segoe UI",Arial,"Liberation Sans",sans-serif;fill:#142e44;text-anchor:middle}
+      .heading {font-size:28px;font-weight:700;text-anchor:start;letter-spacing:-.6px}
+      .caption {font-size:19px;fill:#476075;text-anchor:end}
+      .layer {font-size:20px;font-weight:600;text-anchor:start}
+      .name {font-size:22px;font-weight:600}
+      .note {font-size:18px;font-weight:400;fill:#465e70}
+      .poly {fill:#006b60}
+      .direct {fill:#414eab}
+      .panel {fill:#f5f8fb;stroke:#dce5ed}
+      .light {fill:#fff}
+      .muted {fill:#c9dbe9}
+      .flow {fill:none;stroke:#8096a8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .icon {fill:none;stroke:#33576f;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+    </style>
+    <g id="step">
+      <circle r="20" fill="#fff" stroke="#cbd9e4" stroke-width="1.5"/>
+    </g>
+    <g id="split" class="flow">
+      <path d="M592 0v10q0 11-11 11H408q-11 0-11 11v8M592 10q0 11 11 11h173q11 0 11 11v8"/>
+      <path d="M392 35l5 5 5-5m380 0 5 5 5-5"/>
+    </g>
+    <g id="merge" class="flow">
+      <path d="M397 0v10q0 11 11 11h173q11 0 11 11v8M787 0v10q0 11-11 11H603q-11 0-11 11"/>
+      <path d="M587 35l5 5 5-5"/>
+    </g>
+    <path id="next" d="M0 0h29m-6-6 6 6-6 6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="lanes">
+      <rect x="214" width="366" height="84" rx="13" fill="#e6f6f1" stroke="#a2dccc"/>
+      <rect x="604" width="366" height="84" rx="13" fill="#eef0ff" stroke="#c4caf4"/>
+    </g>
+  </defs>
+  <rect width="1000" height="938" rx="20" fill="#fff"/>
+
+  <text class="heading" x="30" y="49">AIC operator architecture</text>
+  <text class="caption" x="970" y="48">NVIDIA matrix multiplication</text>
+  <path d="M30 74H970" stroke="#dce5ed"/>
+
+  <!-- Stage labels share one axis. The two routes keep their columns. -->
+  <path d="M50 142V878" stroke="#d5e0e9" stroke-width="2"/>
+  <g transform="translate(50 142)">
+    <use xlink:href="#step"/>
+    <path class="icon" d="M-2-9h10V9H-2M-10 0H3m-5-5 5 5-5 5"/>
+    <text class="layer" x="34" y="7">Entry</text>
+  </g>
+  <g transform="translate(50 266)">
+    <use xlink:href="#step"/>
+    <path class="icon" d="M-5-6l-6 6 6 6M5-6l6 6-6 6M2-9L-2 9"/>
+    <text class="layer" x="34" y="7">Semantics</text>
+  </g>
+  <g transform="translate(50 394)">
+    <use xlink:href="#step"/>
+    <path class="icon" d="M0-10v5q0 4-4 4h-2q-3 0-3 4v5M0-5q0 4 4 4h2q3 0 3 4v5M-12 5l3 4 3-4M6 5l3 4 3-4"/>
+    <text class="layer" x="34" y="-5">Target</text>
+    <text class="layer" x="34" y="19">dispatch</text>
+  </g>
+  <g transform="translate(50 577)">
+    <use xlink:href="#step"/>
+    <g class="icon">
+      <rect x="-8" y="-8" width="16" height="16" rx="2"/>
+      <path d="M-3-11v3m6-3v3M-3 8v3m6-3v3M-11-3h3m-3 6h3M8-3h3M8 3h3M-3-3h6v6h-6Z"/>
+    </g>
+    <text class="layer" x="34" y="-5">Shared</text>
+    <text class="layer" x="34" y="19">backend</text>
+  </g>
+  <g transform="translate(50 760)">
+    <use xlink:href="#step"/>
+    <path class="icon" d="M0-10 11-4 0 2-11-4ZM-10 1 0 6 10 1M-10 6 0 11 10 6"/>
+    <text class="layer" x="34" y="7">Programs</text>
+  </g>
+  <g transform="translate(50 878)">
+    <use xlink:href="#step"/>
+    <path class="icon" d="M-5-9 9 0-5 9Z"/>
+    <text class="layer" x="34" y="7">Runtime</text>
+  </g>
+
+  <!-- Entry points and shared computation. -->
+  <rect class="panel" x="214" y="100" width="756" height="84" rx="13"/>
+  <path d="M592 118v48" stroke="#d1dfe8" stroke-width="1.5"/>
+  <text class="name" x="397" y="135">Module</text>
+  <text class="note" x="397" y="162">State, streams and library calls</text>
+  <text class="name" x="787" y="135">FX backend</text>
+  <text class="note" x="787" y="162">Graph partitions and eager fallback</text>
+  <path class="flow" d="M592 184v36m-5-5 5 5 5-5"/>
+
+  <rect class="panel" x="214" y="224" width="756" height="84" rx="13"/>
+  <text class="name" x="340" y="259">Importer</text>
+  <text class="note" x="340" y="286">Lower operators to Linalg</text>
+  <use xlink:href="#next" x="451" y="266" stroke="#8096a8"/>
+  <text class="name" x="592" y="259">Fusion</text>
+  <text class="note" x="592" y="286">Group eligible operators</text>
+  <use xlink:href="#next" x="703" y="266" stroke="#8096a8"/>
+  <text class="name" x="844" y="259">Logical program</text>
+  <text class="note" x="844" y="286">Statements and accesses</text>
+  <use xlink:href="#split" y="308"/>
+
+  <!-- Alternative routes to the same kernel implementation. -->
+  <use xlink:href="#lanes" y="352"/>
+  <text class="name poly" x="397" y="387">Poly / isl</text>
+  <text class="note" x="397" y="414">Map a contraction within a graph</text>
+  <text class="name direct" x="787" y="387">Direct</text>
+  <text class="note" x="787" y="414">Match a standalone matrix product</text>
+  <use xlink:href="#merge" y="436"/>
+
+  <!-- Shared inputs, decisions and emitted artifact. -->
+  <rect x="214" y="480" width="756" height="194" rx="15" fill="#142f46"/>
+  <text class="name light" x="592" y="515">MatmulProblem + options + target</text>
+  <path d="M242 534H942M242 620H942" stroke="#38556c" stroke-width="1.5"/>
+  <text class="name light" x="340" y="570">Schedule</text>
+  <text class="note muted" x="340" y="597">Tiles and pipelines</text>
+  <use xlink:href="#next" x="451" y="577" stroke="#8bcacb"/>
+  <text class="name light" x="592" y="570">Lowering</text>
+  <text class="note muted" x="592" y="597">Validated BackendPlan</text>
+  <use xlink:href="#next" x="703" y="577" stroke="#8bcacb"/>
+  <text class="name light" x="844" y="570">Codegen</text>
+  <text class="note muted" x="844" y="597">Dialects and IR builder</text>
+  <text class="name light" x="592" y="654">MatmulKernel<tspan class="note muted" dx="12">·</tspan><tspan class="note muted" dx="12">MLIR and launch metadata</tspan></text>
+  <use xlink:href="#split" y="674"/>
+
+  <!-- Each route packages the kernel for its own execution model. -->
+  <use xlink:href="#lanes" y="718"/>
+  <text class="name poly" x="397" y="753">KernelSpec → GpuProgram</text>
+  <text class="note" x="397" y="780">Graph buffers and kernel order</text>
+  <text class="name direct" x="787" y="753">MatmulProgram</text>
+  <text class="note" x="787" y="780">Standalone stages and workspace</text>
+  <use xlink:href="#merge" y="802"/>
+
+  <rect class="panel" x="214" y="846" width="756" height="64" rx="13"/>
+  <text class="name" x="340" y="885">Compile to PTX</text>
+  <use xlink:href="#next" x="451" y="878" stroke="#8096a8"/>
+  <text class="name" x="592" y="885">Load and bind</text>
+  <use xlink:href="#next" x="703" y="878" stroke="#8096a8"/>
+  <text class="name" x="844" y="885">Launch on CUDA</text>
+</svg>
