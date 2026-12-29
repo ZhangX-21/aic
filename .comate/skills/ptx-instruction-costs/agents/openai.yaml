@@ -1,0 +1,4 @@
+interface:
+  display_name: "PTX and SASS Instruction Costs"
+  short_description: "Estimate instruction throughput, latency and contention"
+  default_prompt: "Use $ptx-instruction-costs to analyze instruction costs, dependencies and pipeline contention in the hot loop and report the measurement conditions."

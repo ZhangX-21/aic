@@ -1,0 +1,51 @@
+# cluster size vs co-resident clusters (one CTA per SM forced by 200 KB shared memory, and 2 CTAs per SM with 100 KB)
+cluster=1 smem=200KB	max_active_clusters=152	co_resident_CTAs=152
+cluster=2 smem=200KB	max_active_clusters=76	co_resident_CTAs=152
+cluster=4 smem=200KB	max_active_clusters=36	co_resident_CTAs=144
+cluster=8 smem=200KB	max_active_clusters=15	co_resident_CTAs=120
+cluster=16 smem=200KB	max_active_clusters=7	co_resident_CTAs=112
+cluster=1 smem=100KB	max_active_clusters=304	co_resident_CTAs=304
+cluster=2 smem=100KB	max_active_clusters=152	co_resident_CTAs=304
+cluster=4 smem=100KB	max_active_clusters=74	co_resident_CTAs=296
+cluster=8 smem=100KB	max_active_clusters=36	co_resident_CTAs=288
+cluster=16 smem=100KB	max_active_clusters=14	co_resident_CTAs=224
+# barrier.cluster arrive.release + wait.acquire round trip
+cluster=1	cycles_per_barrier=362.4
+cluster=2	cycles_per_barrier=366.0
+cluster=4	cycles_per_barrier=378.5
+cluster=8	cycles_per_barrier=389.4
+cluster=16	cycles_per_barrier=419.0
+# distributed shared memory (cluster of 2 unless noted)
+cluster=2 ld.shared::cluster latency, own CTA	cycles=38.3
+cluster=2 ld.shared::cluster latency, neighbour CTA	cycles=229.2
+cluster=2 ld.shared::cluster.v4 bandwidth, neighbour CTA (1024 threads)	bytes_per_clk_per_SM=16.0
+cluster=2 ld.shared::cluster.v4 bandwidth, own CTA (1024 threads)	bytes_per_clk_per_SM=127.3
+cluster=8 ld.shared::cluster latency, own CTA	cycles=38.3
+cluster=8 ld.shared::cluster latency, neighbour CTA	cycles=213.8
+cluster=8 ld.shared::cluster.v4 bandwidth, neighbour CTA (1024 threads)	bytes_per_clk_per_SM=12.9
+cluster=8 ld.shared::cluster.v4 bandwidth, own CTA (1024 threads)	bytes_per_clk_per_SM=127.3
+tcgen05.mma cta_group::1 (baseline)	M=128 N=256 K=16	cyc_per_mma=128.00	flops_per_clk_per_SM=8192
+tcgen05.mma cta_group::2 (pair)	M=256 N=256 K=16	cyc_per_mma=128.00	flops_per_clk_per_SM=8192
+tcgen05.mma cta_group::2 (pair)	M=256 N=128 K=16	cyc_per_mma=63.46	flops_per_clk_per_SM=8262
+tcgen05.mma cta_group::2 (pair)	M=256 N=64 K=16	cyc_per_mma=45.44	flops_per_clk_per_SM=5769
+tcgen05.mma A from TMEM	M=128 N=256 K=16	cyc_per_mma=128.00	flops_per_clk_per_SM=8192
+tcgen05.mma A from TMEM	M=128 N=128 K=16	cyc_per_mma=64.00	flops_per_clk_per_SM=8192
+tcgen05.mma A from TMEM	M=128 N=64 K=16	cyc_per_mma=45.44	flops_per_clk_per_SM=5769
+tcgen05.mma.ws	M=128 N=128 K=16	cyc_per_mma=74.00	flops_per_clk_per_SM=7085
+tcgen05.mma.sp (2:4 sparse)	M=128 N=256 K=32	cyc_per_mma=160.00	flops_per_clk_per_SM=13107
+# TMA multicast: every CTA needs 16 KB per tile; DRAM source (1 GiB); delivered bytes per SM and fetched (L2 to SM) bytes per SM
+cluster=1 multicast=0	delivered_B_per_clk_SM=25.0	fetched_B_per_clk_SM=25.0
+cluster=2 multicast=0	delivered_B_per_clk_SM=45.7	fetched_B_per_clk_SM=45.7
+cluster=2 multicast=1	delivered_B_per_clk_SM=46.0	fetched_B_per_clk_SM=23.0
+cluster=4 multicast=0	delivered_B_per_clk_SM=57.8	fetched_B_per_clk_SM=57.8
+cluster=4 multicast=1	delivered_B_per_clk_SM=59.0	fetched_B_per_clk_SM=14.8
+cluster=8 multicast=0	delivered_B_per_clk_SM=62.2	fetched_B_per_clk_SM=62.2
+cluster=8 multicast=1	delivered_B_per_clk_SM=64.0	fetched_B_per_clk_SM=8.0
+# TMA store and reduce, shared -> global DRAM (1 GiB), 16 KB per instruction, 4 per commit group
+cp.async.bulk shared->global	bytes_per_clk_SM=27.0	total_TB_per_s_at_1.96GHz=8.05
+cp.reduce.async.bulk.add.f32	bytes_per_clk_SM=10.7	total_TB_per_s_at_1.96GHz=3.19
+# tcgen05.shift and st.bulk
+tcgen05.shift.cta_group::1.down	cycles_per_instruction=45.44	(t32=1869 t256=12048)
+st.bulk (16 KB zero fill)	cycles_per_instruction=256.00	bytes_per_clk_SM=64.0
+# clusterlaunchcontrol.try_cancel: 152 running CTAs (200 KB smem each) steal the 4864 queued CTAs
+stolen_CTAs=4712 of 4864	CTAs_that_measured=152	median_cycles_per_try_cancel=448

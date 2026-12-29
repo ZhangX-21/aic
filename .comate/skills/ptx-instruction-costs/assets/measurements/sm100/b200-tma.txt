@@ -1,0 +1,18 @@
+# SM100 SMs=152
+# ---- cp.async.bulk (1D) latency, one copy in flight, L2-resident source
+cp.async.bulk 1D	bytes=1024 depth=1 blocks=1	cycles_per_copy=616.5	bytes_per_clk_SM=1.7	issue_cycles_per_copy=107.0
+cp.async.bulk 1D	bytes=4096 depth=1 blocks=1	cycles_per_copy=615.6	bytes_per_clk_SM=6.7	issue_cycles_per_copy=107.0
+cp.async.bulk 1D	bytes=16384 depth=1 blocks=1	cycles_per_copy=762.5	bytes_per_clk_SM=21.5	issue_cycles_per_copy=107.0
+# ---- throughput, copies in flight per CTA, one CTA per SM
+cp.async.bulk 1D, 1 SM, L2-resident	bytes=16384 depth=8 blocks=1	cycles_per_copy=229.9	bytes_per_clk_SM=71.3	issue_cycles_per_copy=143.5
+cp.async.bulk 1D, all SMs, L2-resident (32 MiB total)	bytes=16384 depth=8 blocks=152	cycles_per_copy=243.2	bytes_per_clk_SM=67.4	issue_cycles_per_copy=143.5
+cp.async.bulk 1D, all SMs, DRAM (1 GiB total)	bytes=16384 depth=8 blocks=152	cycles_per_copy=647.7	bytes_per_clk_SM=25.3	issue_cycles_per_copy=143.5
+cp.async.bulk 1D, all SMs, DRAM (1 GiB total)	bytes=32768 depth=4 blocks=152	cycles_per_copy=1306.9	bytes_per_clk_SM=25.1	issue_cycles_per_copy=162.5
+cp.async.bulk 1D, all SMs, DRAM (1 GiB total)	bytes=4096 depth=8 blocks=152	cycles_per_copy=270.5	bytes_per_clk_SM=15.1	issue_cycles_per_copy=143.5
+cp.async.bulk.tensor 2D tile (swizzle 128B), all SMs, DRAM	bytes=16384 depth=8 blocks=152	cycles_per_copy=646.2	bytes_per_clk_SM=25.4	issue_cycles_per_copy=264.3
+cp.async.bulk.tensor 2D tile (swizzle 128B), all SMs, DRAM	bytes=32768 depth=4 blocks=152	cycles_per_copy=1304.1	bytes_per_clk_SM=25.1	issue_cycles_per_copy=275.7
+cp.async.bulk.tensor 2D tile, one copy in flight (latency)	bytes=16384 depth=1 blocks=1	cycles_per_copy=958.9	bytes_per_clk_SM=17.1	issue_cycles_per_copy=299.0
+# ---- does TMA disturb the FFMA pipe? 31 warps run FFMA, thread 0 streams DRAM -> smem with TMA
+FFMA alone	cycles_per_warp_instr_SM=0.260
+FFMA + cp.async.bulk stream	cycles_per_warp_instr_SM=0.260	tma_bytes_per_clk_SM=20.1	(tma_cycles=3267583 ffma_cycles=774060)
+FFMA + cp.async.bulk.tensor stream	cycles_per_warp_instr_SM=0.260	tma_bytes_per_clk_SM=20.0	(tma_cycles=3271993 ffma_cycles=773525)

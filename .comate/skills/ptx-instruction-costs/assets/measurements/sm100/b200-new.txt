@@ -1,0 +1,63 @@
+# SM100 sm_100 SMs=152
+# ---- packed fp32 and conversion (throughput: cycles per warp instruction per SM, 1024 threads)
+fma.rn.f32	throughput	cyc_per_warp_instr_SM=0.263	warp_instr_per_clk_SM=3.801
+fma.rn.f32x2	throughput	cyc_per_warp_instr_SM=0.500	warp_instr_per_clk_SM=2.002
+add.rn.f32x2	throughput	cyc_per_warp_instr_SM=0.502	warp_instr_per_clk_SM=1.993
+mul.rn.f32x2	throughput	cyc_per_warp_instr_SM=0.502	warp_instr_per_clk_SM=1.993
+lop3.b32 (reference)	throughput	cyc_per_warp_instr_SM=0.502	warp_instr_per_clk_SM=1.994
+cvt.rn.satfinite.e4m3x2.f32 (+1 LOP3 feedback)	throughput	cyc_per_warp_instr_SM=0.995	warp_instr_per_clk_SM=1.005
+cvt.rn.satfinite.e5m2x2.f32 (+1 LOP3 feedback)	throughput	cyc_per_warp_instr_SM=0.995	warp_instr_per_clk_SM=1.005
+cvt.rn.satfinite.e2m1x2.f32 (+1 LOP3 feedback)	throughput	cyc_per_warp_instr_SM=0.995	warp_instr_per_clk_SM=1.005
+cvt.rp.satfinite.ue8m0x2.f32 (+1 LOP3 feedback)	throughput	cyc_per_warp_instr_SM=0.995	warp_instr_per_clk_SM=1.005
+cvt.rn.f16x2.e2m1x2	throughput	cyc_per_warp_instr_SM=0.500	warp_instr_per_clk_SM=1.999
+cvt.rn.bf16x2.ue8m0x2	throughput	cyc_per_warp_instr_SM=0.504	warp_instr_per_clk_SM=1.985
+cvt.rs.satfinite.e2m1x4.f32 (+1 LOP3 feedback)	throughput	cyc_per_warp_instr_SM=1.488	warp_instr_per_clk_SM=0.672
+redux.sync.add.u32	throughput	cyc_per_warp_instr_SM=2.003	warp_instr_per_clk_SM=0.499
+redux.sync.max.f32 (+1 IMAD feedback)	throughput	cyc_per_warp_instr_SM=0.552	warp_instr_per_clk_SM=1.812
+fma.rn.f32	latency	cycles=4.32
+fma.rn.f32x2	latency	cycles=4.37
+add.rn.f32x2	latency	cycles=4.37
+mul.rn.f32x2	latency	cycles=4.60
+cvt.rn.f16x2.e2m1x2	latency	cycles=4.38
+cvt.rn.bf16x2.ue8m0x2	latency	cycles=4.30
+redux.sync.add.u32	latency	cycles=44.20
+redux.sync.max.f32	latency	cycles=18.26
+# ---- tcgen05.mma, one CTA per SM, cta_group::1, operands in shared memory, D in TMEM
+tcgen05.mma kind::f16 (f16 in, f32 acc)	M=128 N=256 K=16	blocks=1	cyc_per_mma=128.00	flops_per_clk_SM=8192	commit_wait_only=383	first_mma_latency=337
+tcgen05.mma kind::f16 (f16 in, f32 acc)	M=128 N=256 K=16	blocks=152	cyc_per_mma=128.00	flops_per_clk_SM=8192	commit_wait_only=383	first_mma_latency=337
+tcgen05.mma kind::f16 (bf16 in, f32 acc)	M=128 N=256 K=16	blocks=152	cyc_per_mma=128.00	flops_per_clk_SM=8192	commit_wait_only=370	first_mma_latency=337
+tcgen05.mma kind::f16	M=128 N=128 K=16	blocks=152	cyc_per_mma=64.00	flops_per_clk_SM=8192	commit_wait_only=370	first_mma_latency=431
+tcgen05.mma kind::f16	M=128 N=64 K=16	blocks=152	cyc_per_mma=47.71	flops_per_clk_SM=5494	commit_wait_only=370	first_mma_latency=457
+tcgen05.mma kind::f16	M=128 N=32 K=16	blocks=152	cyc_per_mma=45.44	flops_per_clk_SM=2885	commit_wait_only=370	first_mma_latency=530
+tcgen05.mma kind::f16	M=64 N=256 K=16	blocks=152	cyc_per_mma=128.00	flops_per_clk_SM=4096	commit_wait_only=370	first_mma_latency=494
+tcgen05.mma kind::f16	M=64 N=128 K=16	blocks=152	cyc_per_mma=64.00	flops_per_clk_SM=4096	commit_wait_only=370	first_mma_latency=379
+tcgen05.mma kind::tf32	M=128 N=256 K=8	blocks=152	cyc_per_mma=128.00	flops_per_clk_SM=4096	commit_wait_only=383	first_mma_latency=337
+tcgen05.mma kind::tf32	M=128 N=128 K=8	blocks=152	cyc_per_mma=64.00	flops_per_clk_SM=4096	commit_wait_only=370	first_mma_latency=431
+tcgen05.mma kind::f8f6f4 (e4m3)	M=128 N=256 K=32	blocks=152	cyc_per_mma=128.00	flops_per_clk_SM=16384	commit_wait_only=383	first_mma_latency=337
+tcgen05.mma kind::f8f6f4 (e4m3)	M=128 N=128 K=32	blocks=152	cyc_per_mma=64.00	flops_per_clk_SM=16384	commit_wait_only=370	first_mma_latency=431
+tcgen05.mma kind::i8	M=128 N=256 K=32	blocks=152	cyc_per_mma=128.00	flops_per_clk_SM=16384	commit_wait_only=383	first_mma_latency=337
+# ---- block scaled MMA (scale factors in TMEM)
+tcgen05.mma kind::mxf8f6f4.block_scale (e4m3, ue8m0 scale)	M=128 N=256 K=32	cyc_per_mma=128.00	flops_per_clk_SM=16384
+tcgen05.mma kind::mxf4.block_scale.scale_vec::2X (e2m1, ue8m0 scale)	M=128 N=256 K=64	cyc_per_mma=128.00	flops_per_clk_SM=32768
+tcgen05.mma kind::mxf4nvf4.block_scale.scale_vec::4X (e2m1, e4m3 scale)	M=128 N=256 K=64	cyc_per_mma=128.00	flops_per_clk_SM=32768
+# ---- tcgen05.cp (smem to tmem)
+tcgen05.cp.cta_group::1.128x256b	cyc_per_cp=64.00	bytes_per_clk_SM=64.0
+# ---- tensor memory <-> registers (one SM)
+tcgen05.ld.32x32b.x1 + wait	dependent (latency)	warps=1 U=1	cycles_per_access_per_warp=38.6	bytes_per_clk_SM=3.3
+tcgen05.ld.32x32b.x8 + wait	dependent (latency)	warps=1 U=1	cycles_per_access_per_warp=39.6	bytes_per_clk_SM=25.9
+tcgen05.ld.32x32b.x32 + wait	dependent (latency)	warps=1 U=1	cycles_per_access_per_warp=51.9	bytes_per_clk_SM=79.0
+tcgen05.ld.32x32b.x128 + wait	dependent (latency)	warps=1 U=1	cycles_per_access_per_warp=104.6	bytes_per_clk_SM=156.6
+tcgen05.ld.32x32b.x1	pipelined	warps=4 U=4	cycles_per_access_per_warp=5.3	bytes_per_clk_SM=96.2
+tcgen05.ld.32x32b.x8	pipelined	warps=4 U=4	cycles_per_access_per_warp=5.9	bytes_per_clk_SM=695.9
+tcgen05.ld.32x32b.x32	pipelined	warps=4 U=4	cycles_per_access_per_warp=8.7	bytes_per_clk_SM=1883.5
+tcgen05.ld.32x32b.x128	pipelined	warps=4 U=4	cycles_per_access_per_warp=21.5	bytes_per_clk_SM=3046.6
+tcgen05.ld.16x256b.x8	pipelined	warps=4 U=4	cycles_per_access_per_warp=20.5	bytes_per_clk_SM=798.8
+tcgen05.ld.16x256b.x32	pipelined	warps=4 U=4	cycles_per_access_per_warp=69.3	bytes_per_clk_SM=945.4
+tcgen05.st.32x32b.x1 + wait	pipelined	warps=1 U=1	cycles_per_access_per_warp=14.5	bytes_per_clk_SM=8.8
+tcgen05.st.32x32b.x32 + wait	pipelined	warps=1 U=1	cycles_per_access_per_warp=28.4	bytes_per_clk_SM=144.0
+tcgen05.st.32x32b.x32	pipelined	warps=4 U=4	cycles_per_access_per_warp=19.2	bytes_per_clk_SM=851.6
+tcgen05.st.32x32b.x128	pipelined	warps=4 U=4	cycles_per_access_per_warp=67.0	bytes_per_clk_SM=977.9
+# ---- tensor memory allocation (one warp)
+tcgen05.alloc / dealloc	cols=32	alloc_cycles=344	dealloc_cycles=207
+tcgen05.alloc / dealloc	cols=128	alloc_cycles=344	dealloc_cycles=207
+tcgen05.alloc / dealloc	cols=512	alloc_cycles=344	dealloc_cycles=207

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIC GPU Kernel Optimization"
+  short_description: "Tune GPU schedules and verify generated kernels on hardware"
+  default_prompt: "Use $aic-kernel-optimize to estimate performance limits for the target shapes and hardware, then verify scheduling changes against generated code and measurements."
