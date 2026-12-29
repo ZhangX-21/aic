@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIC Model Optimization"
+  short_description: "Prioritize model hotspots and verify end-to-end gains"
+  default_prompt: "Use $aic-model-optimize to analyze runtime data, rank optimizations by potential critical-path savings and explain the evidence, assumptions and end-to-end tests."

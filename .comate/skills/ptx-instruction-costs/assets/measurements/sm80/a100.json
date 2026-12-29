@@ -1,0 +1,1435 @@
+{
+ "device": "NVIDIA A100-SXM4-80GB",
+ "sms": 108,
+ "cc": "8.0",
+ "torch": "2.11.0+cu128",
+ "sm_clock_hz": 1238336319.3792338,
+ "alu": [
+  {
+   "name": "add.f32",
+   "warp_instr_per_clk_sm": 2.000346739791321,
+   "thread_ops_per_clk_sm": 64.01109567332227,
+   "cycles_per_warp_instr_per_subpartition": 1.9996533203125002,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FADD",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IADD3",
+     10
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "FADD": 1.0
+   }
+  },
+  {
+   "name": "mul.f32",
+   "warp_instr_per_clk_sm": 2.000346739791321,
+   "thread_ops_per_clk_sm": 64.01109567332227,
+   "cycles_per_warp_instr_per_subpartition": 1.9996533203125002,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FMUL",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IADD3",
+     10
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "FMUL": 1.0
+   }
+  },
+  {
+   "name": "fma.rn.f32",
+   "warp_instr_per_clk_sm": 2.000346739791321,
+   "thread_ops_per_clk_sm": 64.01109567332227,
+   "cycles_per_warp_instr_per_subpartition": 1.9996533203125002,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FFMA",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IADD3",
+     10
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "FFMA": 1.0
+   }
+  },
+  {
+   "name": "max.f32",
+   "warp_instr_per_clk_sm": 1.9889481300197147,
+   "thread_ops_per_clk_sm": 63.64634016063087,
+   "cycles_per_warp_instr_per_subpartition": 2.01111328125,
+   "latency_cycles": null,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FMNMX",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "FMNMX": 1.0
+   }
+  },
+  {
+   "name": "fma.rn.f16x2",
+   "warp_instr_per_clk_sm": 3.4846377329436935,
+   "thread_ops_per_clk_sm": 111.50840745419819,
+   "cycles_per_warp_instr_per_subpartition": 1.1478955078125002,
+   "latency_cycles": 8.314375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HFMA2",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "HFMA2": 1.0
+   }
+  },
+  {
+   "name": "fma.rn.bf16x2",
+   "warp_instr_per_clk_sm": 2.0034728166499547,
+   "thread_ops_per_clk_sm": 64.11113013279855,
+   "cycles_per_warp_instr_per_subpartition": 1.996533203125,
+   "latency_cycles": 4.439375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HFMA2",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "HFMA2": 1.0
+   }
+  },
+  {
+   "name": "fma.rn.f64",
+   "warp_instr_per_clk_sm": 0.9998523167354432,
+   "thread_ops_per_clk_sm": 31.99527413553418,
+   "cycles_per_warp_instr_per_subpartition": 4.0005908203125,
+   "latency_cycles": 6.1540625,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "DFMA",
+     128
+    ],
+    [
+     "IMAD",
+     17
+    ],
+    [
+     "NOP",
+     10
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "DFMA": 1.0
+   }
+  },
+  {
+   "name": "add.f64",
+   "warp_instr_per_clk_sm": 0.9998907590052112,
+   "thread_ops_per_clk_sm": 31.996504288166758,
+   "cycles_per_warp_instr_per_subpartition": 4.00043701171875,
+   "latency_cycles": 6.1534375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "DADD",
+     128
+    ],
+    [
+     "IMAD",
+     17
+    ],
+    [
+     "NOP",
+     11
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "DADD": 1.0
+   }
+  },
+  {
+   "name": "rcp.approx.ftz.f32 (+fma)",
+   "warp_instr_per_clk_sm": 0.499687390396023,
+   "thread_ops_per_clk_sm": 15.989996492672736,
+   "cycles_per_warp_instr_per_subpartition": 8.0050048828125,
+   "latency_cycles": 23.189375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "FFMA",
+     128
+    ],
+    [
+     "NOP",
+     14
+    ],
+    [
+     "IADD3",
+     10
+    ]
+   ],
+   "sass_per_ptx": {
+    "MUFU": 1.0,
+    "FFMA": 1.0
+   }
+  },
+  {
+   "name": "rsqrt.approx.ftz.f32",
+   "warp_instr_per_clk_sm": 0.4999923707218823,
+   "thread_ops_per_clk_sm": 15.999755863100233,
+   "cycles_per_warp_instr_per_subpartition": 8.0001220703125,
+   "latency_cycles": 17.0725,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "sqrt.approx.ftz.f32",
+   "warp_instr_per_clk_sm": 0.4999923707218823,
+   "thread_ops_per_clk_sm": 15.999755863100233,
+   "cycles_per_warp_instr_per_subpartition": 8.0001220703125,
+   "latency_cycles": 17.0725,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "ex2.approx.ftz.f32",
+   "warp_instr_per_clk_sm": 0.4999923707218823,
+   "thread_ops_per_clk_sm": 15.999755863100233,
+   "cycles_per_warp_instr_per_subpartition": 8.0001220703125,
+   "latency_cycles": 17.0725,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "lg2.approx.ftz.f32",
+   "warp_instr_per_clk_sm": 0.4999923707218823,
+   "thread_ops_per_clk_sm": 15.999755863100233,
+   "cycles_per_warp_instr_per_subpartition": 8.0001220703125,
+   "latency_cycles": 17.0725,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "sin.approx.ftz.f32",
+   "warp_instr_per_clk_sm": 0.4996188210898667,
+   "thread_ops_per_clk_sm": 15.987802274875735,
+   "cycles_per_warp_instr_per_subpartition": 8.006103515625,
+   "latency_cycles": 23.170625,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FMUL",
+     128
+    ],
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "NOP",
+     14
+    ],
+    [
+     "IADD3",
+     10
+    ]
+   ],
+   "sass_per_ptx": {
+    "FMUL": 1.0,
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "tanh.approx.f32",
+   "warp_instr_per_clk_sm": 0.4999923707218823,
+   "thread_ops_per_clk_sm": 15.999755863100233,
+   "cycles_per_warp_instr_per_subpartition": 8.0001220703125,
+   "latency_cycles": 17.0725,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MUFU",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "div.rn.f32",
+   "warp_instr_per_clk_sm": 0.23270929064572282,
+   "thread_ops_per_clk_sm": 7.44669730066313,
+   "cycles_per_warp_instr_per_subpartition": 17.188828125,
+   "latency_cycles": 57.81875,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FFMA",
+     652
+    ],
+    [
+     "MOV",
+     519
+    ],
+    [
+     "BRA",
+     146
+    ],
+    [
+     "MUFU",
+     130
+    ]
+   ],
+   "sass_per_ptx": {
+    "FFMA": 5.09,
+    "MOV": 4.05,
+    "BRA": 1.14,
+    "MUFU": 1.02,
+    "BSSY": 1.02,
+    "BSYNC": 1.02
+   }
+  },
+  {
+   "name": "div.full.f32",
+   "warp_instr_per_clk_sm": 0.41693492771584095,
+   "thread_ops_per_clk_sm": 13.34191768690691,
+   "cycles_per_warp_instr_per_subpartition": 9.593823242187499,
+   "latency_cycles": 43.81625,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "FMUL",
+     512
+    ],
+    [
+     "FSETP",
+     256
+    ],
+    [
+     "FSEL",
+     256
+    ],
+    [
+     "MUFU",
+     128
+    ]
+   ],
+   "sass_per_ptx": {
+    "FMUL": 4.0,
+    "FSETP": 2.0,
+    "FSEL": 2.0,
+    "MUFU": 1.0
+   }
+  },
+  {
+   "name": "sqrt.rn.f32",
+   "warp_instr_per_clk_sm": 0.310016030614083,
+   "thread_ops_per_clk_sm": 9.920512979650656,
+   "cycles_per_warp_instr_per_subpartition": 12.902558593750001,
+   "latency_cycles": 51.94375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "MOV",
+     319
+    ],
+    [
+     "BRA",
+     261
+    ],
+    [
+     "FMUL",
+     259
+    ],
+    [
+     "FFMA",
+     259
+    ]
+   ],
+   "sass_per_ptx": {
+    "MOV": 2.49,
+    "BRA": 2.04,
+    "FMUL": 2.02,
+    "FFMA": 2.02,
+    "IADD3": 1.08,
+    "ISETP": 1.02
+   }
+  },
+  {
+   "name": "add.s32",
+   "warp_instr_per_clk_sm": 3.7535796925473663,
+   "thread_ops_per_clk_sm": 120.11455016151572,
+   "cycles_per_warp_instr_per_subpartition": 1.0656494140625001,
+   "latency_cycles": 5.09,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMAD",
+     75
+    ],
+    [
+     "IADD3",
+     70
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMAD": 0.59,
+    "IADD3": 0.55
+   }
+  },
+  {
+   "name": "mad.lo.s32",
+   "warp_instr_per_clk_sm": 2.000346739791321,
+   "thread_ops_per_clk_sm": 64.01109567332227,
+   "cycles_per_warp_instr_per_subpartition": 1.9996533203125002,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMAD",
+     132
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IADD3",
+     10
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMAD": 1.03
+   }
+  },
+  {
+   "name": "mul.lo.s32",
+   "warp_instr_per_clk_sm": 2.000346739791321,
+   "thread_ops_per_clk_sm": 64.01109567332227,
+   "cycles_per_warp_instr_per_subpartition": 1.9996533203125002,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMAD",
+     132
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IADD3",
+     10
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMAD": 1.03
+   }
+  },
+  {
+   "name": "mul.hi.s32",
+   "warp_instr_per_clk_sm": 0.9997022371266371,
+   "thread_ops_per_clk_sm": 31.990471588052387,
+   "cycles_per_warp_instr_per_subpartition": 4.00119140625,
+   "latency_cycles": 8.1525,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMAD",
+     132
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IADD3",
+     10
+    ],
+    [
+     "LOP3",
+     4
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMAD": 1.03
+   }
+  },
+  {
+   "name": "mul24.lo.s32",
+   "warp_instr_per_clk_sm": 1.9554066085677935,
+   "thread_ops_per_clk_sm": 62.57301147416939,
+   "cycles_per_warp_instr_per_subpartition": 2.0456103515625,
+   "latency_cycles": 10.376875,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMAD",
+     137
+    ],
+    [
+     "SGXT",
+     128
+    ],
+    [
+     "NOP",
+     14
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMAD": 1.07,
+    "SGXT": 1.0
+   }
+  },
+  {
+   "name": "shl.b32",
+   "warp_instr_per_clk_sm": 1.9889481300197147,
+   "thread_ops_per_clk_sm": 63.64634016063087,
+   "cycles_per_warp_instr_per_subpartition": 2.01111328125,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "SHF",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "SHF": 1.0
+   }
+  },
+  {
+   "name": "and.b32",
+   "warp_instr_per_clk_sm": 3.9361528334342357,
+   "thread_ops_per_clk_sm": 125.95689066989554,
+   "cycles_per_warp_instr_per_subpartition": 1.016220703125,
+   "latency_cycles": null,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "LOP3",
+     68
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "LOP3": 0.53
+   }
+  },
+  {
+   "name": "xor.b32",
+   "warp_instr_per_clk_sm": 3.9361528334342357,
+   "thread_ops_per_clk_sm": 125.95689066989554,
+   "cycles_per_warp_instr_per_subpartition": 1.016220703125,
+   "latency_cycles": null,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "LOP3",
+     68
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "LOP3": 0.53
+   }
+  },
+  {
+   "name": "lop3.b32",
+   "warp_instr_per_clk_sm": 1.9889481300197147,
+   "thread_ops_per_clk_sm": 63.64634016063087,
+   "cycles_per_warp_instr_per_subpartition": 2.01111328125,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "LOP3",
+     132
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "LOP3": 1.03
+   }
+  },
+  {
+   "name": "min.s32",
+   "warp_instr_per_clk_sm": 1.9889481300197147,
+   "thread_ops_per_clk_sm": 63.64634016063087,
+   "cycles_per_warp_instr_per_subpartition": 2.01111328125,
+   "latency_cycles": null,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMNMX",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMNMX": 1.0
+   }
+  },
+  {
+   "name": "prmt.b32",
+   "warp_instr_per_clk_sm": 1.9889481300197147,
+   "thread_ops_per_clk_sm": 63.64634016063087,
+   "cycles_per_warp_instr_per_subpartition": 2.01111328125,
+   "latency_cycles": 4.18375,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "PRMT",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "PRMT": 1.0
+   }
+  },
+  {
+   "name": "popc.b32",
+   "warp_instr_per_clk_sm": 0.49999023456573116,
+   "thread_ops_per_clk_sm": 15.999687506103397,
+   "cycles_per_warp_instr_per_subpartition": 8.00015625,
+   "latency_cycles": 17.145,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "POPC",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "POPC": 1.0
+   }
+  },
+  {
+   "name": "clz.b32",
+   "warp_instr_per_clk_sm": 0.49969805842417,
+   "thread_ops_per_clk_sm": 15.99033786957344,
+   "cycles_per_warp_instr_per_subpartition": 8.004833984374999,
+   "latency_cycles": 23.31625,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IADD3",
+     137
+    ],
+    [
+     "FLO",
+     128
+    ],
+    [
+     "NOP",
+     14
+    ],
+    [
+     "IMAD",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "IADD3": 1.07,
+    "FLO": 1.0
+   }
+  },
+  {
+   "name": "brev.b32",
+   "warp_instr_per_clk_sm": 0.49999023456573116,
+   "thread_ops_per_clk_sm": 15.999687506103397,
+   "cycles_per_warp_instr_per_subpartition": 8.00015625,
+   "latency_cycles": 17.145,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "BREV",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "BREV": 1.0
+   }
+  },
+  {
+   "name": "add.s64",
+   "warp_instr_per_clk_sm": 1.787912385309087,
+   "thread_ops_per_clk_sm": 57.213196329890785,
+   "cycles_per_warp_instr_per_subpartition": 2.23724609375,
+   "latency_cycles": 4.3978125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMAD",
+     145
+    ],
+    [
+     "IADD3",
+     137
+    ],
+    [
+     "NOP",
+     10
+    ],
+    [
+     "UIADD3",
+     8
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMAD": 1.13,
+    "IADD3": 1.07
+   }
+  },
+  {
+   "name": "shfl.sync.bfly.b32",
+   "warp_instr_per_clk_sm": 0.9999145580821951,
+   "thread_ops_per_clk_sm": 31.997265858630243,
+   "cycles_per_warp_instr_per_subpartition": 4.000341796875,
+   "latency_cycles": 24.00625,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "SHFL",
+     128
+    ],
+    [
+     "NOP",
+     15
+    ],
+    [
+     "IMAD",
+     9
+    ],
+    [
+     "IADD3",
+     9
+    ]
+   ],
+   "sass_per_ptx": {
+    "SHFL": 1.0
+   }
+  },
+  {
+   "name": "mma.m16n8k8.tf32",
+   "warp_instr_per_clk_sm": 0.4988958761919726,
+   "thread_ops_per_clk_sm": 15.964668038143124,
+   "cycles_per_warp_instr_per_subpartition": 8.017705078125,
+   "latency_cycles": 24.15125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HMMA",
+     128
+    ],
+    [
+     "UIADD3",
+     32
+    ],
+    [
+     "IMAD",
+     31
+    ],
+    [
+     "LOP3",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "HMMA": 1.0,
+    "UIADD3": 0.25,
+    "IMAD": 0.24
+   },
+   "flops_per_mma": 2048,
+   "flops_per_clk_sm": 1021.7387544411599
+  },
+  {
+   "name": "mma.m16n8k4.tf32",
+   "warp_instr_per_clk_sm": 0.9941795833960358,
+   "thread_ops_per_clk_sm": 31.813746668673147,
+   "cycles_per_warp_instr_per_subpartition": 4.0234179687500005,
+   "latency_cycles": 16.14125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HMMA",
+     128
+    ],
+    [
+     "UIADD3",
+     32
+    ],
+    [
+     "IMAD",
+     30
+    ],
+    [
+     "LOP3",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "HMMA": 1.0,
+    "UIADD3": 0.25,
+    "IMAD": 0.23
+   },
+   "flops_per_mma": 1024,
+   "flops_per_clk_sm": 1018.0398933975407
+  },
+  {
+   "name": "mma.m16n8k16.f16",
+   "warp_instr_per_clk_sm": 0.49890073751073377,
+   "thread_ops_per_clk_sm": 15.96482360034348,
+   "cycles_per_warp_instr_per_subpartition": 8.017626953125001,
+   "latency_cycles": 24.15125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HMMA",
+     128
+    ],
+    [
+     "UIADD3",
+     32
+    ],
+    [
+     "IMAD",
+     31
+    ],
+    [
+     "LOP3",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "HMMA": 1.0,
+    "UIADD3": 0.25,
+    "IMAD": 0.24
+   },
+   "flops_per_mma": 4096,
+   "flops_per_clk_sm": 2043.4974208439655
+  },
+  {
+   "name": "mma.m16n8k8.f16",
+   "warp_instr_per_clk_sm": 0.994218193998767,
+   "thread_ops_per_clk_sm": 31.814982207960544,
+   "cycles_per_warp_instr_per_subpartition": 4.02326171875,
+   "latency_cycles": 16.14125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HMMA",
+     128
+    ],
+    [
+     "UIADD3",
+     32
+    ],
+    [
+     "IMAD",
+     30
+    ],
+    [
+     "LOP3",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "HMMA": 1.0,
+    "UIADD3": 0.25,
+    "IMAD": 0.23
+   },
+   "flops_per_mma": 2048,
+   "flops_per_clk_sm": 2036.1588613094748
+  },
+  {
+   "name": "mma.m16n8k16.bf16",
+   "warp_instr_per_clk_sm": 0.4989019528552271,
+   "thread_ops_per_clk_sm": 15.964862491367267,
+   "cycles_per_warp_instr_per_subpartition": 8.017607421875,
+   "latency_cycles": 24.15125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "HMMA",
+     128
+    ],
+    [
+     "UIADD3",
+     32
+    ],
+    [
+     "IMAD",
+     31
+    ],
+    [
+     "LOP3",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "HMMA": 1.0,
+    "UIADD3": 0.25,
+    "IMAD": 0.24
+   },
+   "flops_per_mma": 4096,
+   "flops_per_clk_sm": 2043.5023988950102
+  },
+  {
+   "name": "mma.m16n8k32.s8",
+   "warp_instr_per_clk_sm": 0.4989013451822403,
+   "thread_ops_per_clk_sm": 15.964843045831689,
+   "cycles_per_warp_instr_per_subpartition": 8.0176171875,
+   "latency_cycles": 24.15125,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "IMMA",
+     128
+    ],
+    [
+     "UIADD3",
+     32
+    ],
+    [
+     "IMAD",
+     31
+    ],
+    [
+     "LOP3",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "IMMA": 1.0,
+    "UIADD3": 0.25,
+    "IMAD": 0.24
+   },
+   "flops_per_mma": 8192,
+   "flops_per_clk_sm": 4086.9998197329123
+  },
+  {
+   "name": "mma.m8n8k4.f64",
+   "warp_instr_per_clk_sm": 0.24999359147287484,
+   "thread_ops_per_clk_sm": 7.999794927131995,
+   "cycles_per_warp_instr_per_subpartition": 16.000410156250002,
+   "latency_cycles": 18.02,
+   "sms_distinct": 108,
+   "sass_top": [
+    [
+     "DMMA",
+     128
+    ],
+    [
+     "IMAD",
+     26
+    ],
+    [
+     "UIADD3",
+     16
+    ],
+    [
+     "UMOV",
+     16
+    ]
+   ],
+   "sass_per_ptx": {
+    "DMMA": 1.0,
+    "IMAD": 0.2
+   },
+   "flops_per_mma": 512,
+   "flops_per_clk_sm": 127.99671883411192
+  }
+ ],
+ "pipes": [
+  {
+   "A": "fma.rn.f32",
+   "B": "mad.lo.s32",
+   "T_A": 102392.0,
+   "T_B": 102392.0,
+   "T_AB": 204857.0,
+   "ratio_to_max": 2.0007129463239317,
+   "ratio_to_sum": 1.0003564731619659,
+   "verdict": "shared pipe (serialized)"
+  },
+  {
+   "A": "fma.rn.f32",
+   "B": "lop3.b32",
+   "T_A": 102392.0,
+   "T_B": 103114.0,
+   "T_AB": 110864.0,
+   "ratio_to_max": 1.0751595321682799,
+   "ratio_to_sum": 0.539468434011659,
+   "verdict": "separate pipes (overlap)"
+  },
+  {
+   "A": "fma.rn.f32",
+   "B": "shl.b32",
+   "T_A": 102392.0,
+   "T_B": 103114.0,
+   "T_AB": 110864.0,
+   "ratio_to_max": 1.0751595321682799,
+   "ratio_to_sum": 0.539468434011659,
+   "verdict": "separate pipes (overlap)"
+  },
+  {
+   "A": "lop3.b32",
+   "B": "shl.b32",
+   "T_A": 103114.0,
+   "T_B": 103114.0,
+   "T_AB": 205899.0,
+   "ratio_to_max": 1.9968093566344047,
+   "ratio_to_sum": 0.9984046783172024,
+   "verdict": "shared pipe (serialized)"
+  },
+  {
+   "A": "lop3.b32",
+   "B": "mad.lo.s32",
+   "T_A": 103114.0,
+   "T_B": 102392.0,
+   "T_AB": 109973.0,
+   "ratio_to_max": 1.0665186104699653,
+   "ratio_to_sum": 0.5351327941763258,
+   "verdict": "separate pipes (overlap)"
+  },
+  {
+   "A": "fma.rn.f32",
+   "B": "rsqrt.approx.ftz.f32",
+   "T_A": 102392.0,
+   "T_B": 409541.0,
+   "T_AB": 409783.0,
+   "ratio_to_max": 1.0005909054282722,
+   "ratio_to_sum": 0.8004621698542582,
+   "verdict": "separate pipes (overlap)"
+  },
+  {
+   "A": "lop3.b32",
+   "B": "popc.b32",
+   "T_A": 103114.0,
+   "T_B": 409541.0,
+   "T_AB": 409659.0,
+   "ratio_to_max": 1.0002881274402318,
+   "ratio_to_sum": 0.7990929572519531,
+   "verdict": "separate pipes (overlap)"
+  },
+  {
+   "A": "rsqrt.approx.ftz.f32",
+   "B": "popc.b32",
+   "T_A": 409541.0,
+   "T_B": 409541.0,
+   "T_AB": 819158.0,
+   "ratio_to_max": 2.000185573605573,
+   "ratio_to_sum": 1.0000927868027865,
+   "verdict": "shared pipe (serialized)"
+  },
+  {
+   "A": "fma.rn.f32",
+   "B": "fma.rn.f16x2",
+   "T_A": 102392.0,
+   "T_B": 70903.0,
+   "T_AB": 146738.0,
+   "ratio_to_max": 1.4331002422064223,
+   "ratio_to_sum": 0.8467526472200583,
+   "verdict": "partial overlap"
+  },
+  {
+   "A": "fma.rn.f32",
+   "B": "fma.rn.f64",
+   "T_A": 102392.0,
+   "T_B": 204807.0,
+   "T_AB": 206470.0,
+   "ratio_to_max": 1.0081198396539182,
+   "ratio_to_sum": 0.6721050524253008,
+   "verdict": "separate pipes (overlap)"
+  }
+ ],
+ "shared": [
+  {
+   "name": "ld.shared.u32 (dependent, latency)",
+   "latency_cycles": 23.068125
+  },
+  {
+   "name": "ld.shared.b32 x1 stride=1 words",
+   "warp_instr_per_clk_sm": 0.9965500294391,
+   "cycles_per_warp_instr_sm": 1.0034619140625,
+   "bytes_per_clk_sm": 127.5584037682048
+  },
+  {
+   "name": "ld.shared.b32 x1 stride=2 words",
+   "warp_instr_per_clk_sm": 0.4992053664576894,
+   "cycles_per_warp_instr_sm": 2.0031835937499998,
+   "bytes_per_clk_sm": 63.89828690658425
+  },
+  {
+   "name": "ld.shared.b32 x1 stride=4 words",
+   "warp_instr_per_clk_sm": 0.2497822942406155,
+   "cycles_per_warp_instr_sm": 4.003486328125,
+   "bytes_per_clk_sm": 31.972133662798782
+  },
+  {
+   "name": "ld.shared.b32 x1 stride=8 words",
+   "warp_instr_per_clk_sm": 0.12494532116987378,
+   "cycles_per_warp_instr_sm": 8.0035009765625,
+   "bytes_per_clk_sm": 15.993001109743844
+  },
+  {
+   "name": "ld.shared.b32 x1 stride=16 words",
+   "warp_instr_per_clk_sm": 0.062486346367187834,
+   "cycles_per_warp_instr_sm": 16.00349609375,
+   "bytes_per_clk_sm": 7.998252335000043
+  },
+  {
+   "name": "ld.shared.b32 x1 stride=32 words",
+   "warp_instr_per_clk_sm": 0.03124658621891285,
+   "cycles_per_warp_instr_sm": 32.00349609375,
+   "bytes_per_clk_sm": 3.9995630360208447
+  },
+  {
+   "name": "ld.shared.b32 x2 stride=1 words",
+   "warp_instr_per_clk_sm": 0.4983016866344198,
+   "cycles_per_warp_instr_sm": 2.00681640625,
+   "bytes_per_clk_sm": 127.56523177841147
+  },
+  {
+   "name": "ld.shared.b32 x4 stride=1 words",
+   "warp_instr_per_clk_sm": 0.24939477927100737,
+   "cycles_per_warp_instr_sm": 4.0097070312500005,
+   "bytes_per_clk_sm": 127.69012698675577
+  }
+ ],
+ "global_latency": [
+  {
+   "name": "L1 hit (16 KB, ld.global.ca)",
+   "latency_cycles": 40.05712890625
+  },
+  {
+   "name": "L2 hit (16 MB, ld.global.cg)",
+   "latency_cycles": 284.22165
+  },
+  {
+   "name": "DRAM (1 GB, ld.global.cg)",
+   "latency_cycles": 532.82975
+  }
+ ],
+ "global_bandwidth": [
+  {
+   "name": "L1-resident (8 MB total, 77 KB per SM)",
+   "bytes_per_sec": 12459315852398.912,
+   "GB_per_s": 12459.315852398911,
+   "bytes_per_clk_sm": 93.16050402865612
+  },
+  {
+   "name": "L2-resident (32 MB total)",
+   "bytes_per_sec": 4576536437763.506,
+   "GB_per_s": 4576.536437763506,
+   "bytes_per_clk_sm": 34.2195708254293
+  },
+  {
+   "name": "DRAM (2 GB)",
+   "bytes_per_sec": 1774240321009.4465,
+   "GB_per_s": 1774.2403210094465,
+   "bytes_per_clk_sm": 13.266308080742649
+  }
+ ],
+ "seconds": 13.131321907043457
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIC Operator Implementation"
+  short_description: "Implement and tune an operator from Linalg to kernel launch"
+  default_prompt: "Use $aic-operator to trace a real operator call, implement or optimize its computation and verify precision, kernels and performance."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIC Module Integration"
+  short_description: "Bind model calls and verify state, communication and fallback"
+  default_prompt: "Use $aic-module to integrate a module from its host call and verify binding, original call counts, observable state and execution order."

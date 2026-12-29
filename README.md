@@ -2,7 +2,32 @@
 
 **AIC (AI Compiler / AI Code)** is an AI compiler driven by large language models and designed to improve continuously. Its optimization loop analyzes computation graphs to identify recurring patterns, fuses compatible operators, and automatically generates high-performance GPU kernels.
 
-AIC integrates with PyTorch through `torch.compile` and targets both CPUs and NVIDIA GPUs.
+To develop AIC with a coding agent, start with the [module development prompt](.comate/prompts/module-develop.md). It helps the agent choose the [AIC skills](.comate/skills/) needed to support new modules, fix regressions or optimize measured bottlenecks.
+
+<details>
+<summary>From an SGLang benchmark to an optimized module</summary>
+
+Benchmark prefill and decode separately. Use [aic-model-optimize](.comate/skills/aic-model-optimize/SKILL.md) to identify where a change could save the most time on the critical path. When the host wraps MoE or MLA in a custom operator, the outer FX graph shows a single call. Use [aic-module](.comate/skills/aic-module/SKILL.md) to resolve that call and derive its internal shapes. Before choosing an implementation, [estimate compute and memory costs](.comate/skills/aic-kernel-optimize/references/performance-model.md) on the target GPU.
+
+For example, suppose MLA offers the largest potential reduction in decode latency. Replace `{{MODULE_TASK}}` with the request below and include paths to the matching benchmark results, FX dump and model configuration.
+
+```text
+Reduce MLA decode latency on SM100 for the supplied workload. Identify the
+sglang.module_attention.default calls that resolve to MLA. Derive the
+per-rank operator shapes from FX metadata, layer weights and runtime state.
+
+Before coding, use Roofline estimates and the stream timeline to compare
+reuse, fusion and specialized kernels for the shapes that matter most.
+Choose one change and explain how it could shorten the full MLA call.
+
+Implement the change. Verify AIC execution, outputs, KV cache updates and
+fallback. Compare measured kernel time with the estimate, then check full
+MLA latency and decode step time on the same workload.
+```
+
+Leave `{{EVALUATOR_FEEDBACK}}` empty on the first run and give the completed prompt to a coding agent at the repository root. In a recursive self-improvement (RSI) workflow, the external evaluator supplies results for subsequent runs and the controller selects revisions. See the [SGLang workflow](.comate/skills/aic-model-optimize/references/examples/sglang-modules.md) for graph capture, shape analysis and performance checks.
+
+</details>
 
 [Build from source](#build-from-source) · [Run on CPU](#run-on-cpu) · [Inspect the IR](#inspect-the-ir) · [CUDA](#run-on-nvidia-gpus) · [Configuration](#configuration) · [Architecture](docs/architecture.md) · [中文编译指南](docs/build.zh-CN.md)
 
@@ -27,6 +52,8 @@ torch.testing.assert_close(compiled(x, y), f(x, y))
 This [example](examples/quickstart.py) runs on a CPU. Unsupported operations can run in PyTorch eager mode. The [matrix multiplication example](examples/matmul.py) shows how to check that AIC produced compiled code.
 
 ## How it works
+
+In the example above, PyTorch's `torch.compile` passes an FX graph and example inputs to `aic.aic_backend`. AIC compiles supported regions of the graph for CPUs or NVIDIA GPUs.
 
 ```text
 PyTorch → torch.compile → ATen FX → MLIR Linalg
@@ -157,6 +184,7 @@ Set these variables before starting Python. The [backend](aic/backend.py) reads 
 | `AIC_COMPUTE_REGIONS` | `0` | Set to `1` to preserve supported [operator boundaries](docs/architecture.md#operator-boundaries) for CUDA fusion. |
 | `AIC_DUMP_DIR` | Unset | Write MLIR and, on CUDA, PTX to a directory. Use `1` for `.cache/aic_dump`. |
 | `AIC_DUMP_FX` | Unset | Write FX graphs to the specified directory. |
+| `AIC_EAGER` | Unset | Set to `1` to run the FX graph received by the AIC forward compiler without AIC replacements. Combine with `AIC_DUMP_FX` to inspect the graph. |
 | `AIC_EAGER_OPS` | Unset | Keep selected operations in PyTorch eager mode, for example `aten.mm,aten.addmm`. |
 
 ## Tests and benchmarks

@@ -1,0 +1,45 @@
+# ERNIE 5.5 EB_lite decode analysis and service comparisons
+
+Use this guide for single-request speculative decoding in SGLang. It incorporates the former `aic-eblite-decode-optimize` workflow. Identify the change you need to explain. If only a timeline is available, attribute the work you can identify and list missing evidence. Follow the validation steps below when implementing changes. For other models, reuse the measurement methods and verify the layer types, host interfaces and workload parameters against the actual deployment.
+
+## Define the comparison
+
+- Label Prefill, Draft, Verify, sampling and scheduling separately. For each request and rank, record actual context length, cache hits, batch size, input rows per graph, new tokens per step and the distribution of accepted lengths. The historical TP4 run used batch size 1, 6 Verify rows and 5 Draft rows, with the original MoE call. Check each setting when repeating the experiment. Input rows cannot substitute for output token counts.
+- Follow [profiling and attribution](../profile.md) to correlate the original graph, selection and replay events within one process. Inventory actual graphs and modules with the [graph and timeline tools](../decode-tools.md). Count recursive processing via `AIC_PROCESS_MODULES`, [adapter registrations](../../../../../aic/integration/sglang/bindings.py) and [HC Tail windows](../../../aic-fusion/references/examples/hc-tail.md) separately. Verify flag settings, graph rewrites and runtime execution independently.
+- Compare three configurations under matched conditions. Run the original service, the AIC backend with the original target call, and the AIC backend with only the target path changed. Check other optimizations, then recompile and recapture each configuration. The last two isolate the contribution of the target change. The first provides the service baseline. If some controls are missing, specify which conclusions the remaining comparisons support.
+
+## Identify potential savings on the timeline
+
+1. Group by rank and graph. Verify replay counts and boundaries for the same request. Separate the first iteration, steady state and long tail. Historical graph IDs, file ordering and fixed warmup counts cannot establish the phase of a new trace.
+2. Trace backward from the last required result in a step. Identify the main stream, compressor stream, Gate, multi-GPU communication and join points. Determine which path arrives last and which has slack. A stall may originate on another rank or in a previous layer. Align all GPUs by logical step and collective. Never subtract uncalibrated timestamps across devices.
+3. Report the sum of event durations, the union of active intervals, the window span and verified dependencies separately. Suppose the main path takes 44 µs, the auxiliary path finishes at 32 µs and the two paths meet only at the end. The auxiliary path has 12 µs of slack. Cutting its time by 4 µs cannot directly advance that join. Reduced contention may still speed up the main path. Test this separately.
+4. Compare different layer types, prefixes and suffixes separately. Report the median, tail, slowest layer and associated streams by layer and replay. Summing overlapping kernel times overstates potential savings. Use controlled experiments to check whether the next required consumer starts earlier and the whole step finishes sooner. Use the [module diagnostics](../../../aic-module/references/examples/decode.md) to identify replaceable calls.
+5. Weight potential savings per request by the actual number of Verify and Draft executions. Count each critical-path saving once. If acceptance length, fallback frequency or cache hits change, separate changes in step cost from changes in the number of steps needed for the same work.
+
+## Implementation and validation order
+
+To reproduce a full module under the original project's requirements, first validate each operator independently, then test fusion and stream overlap, then remeasure the service. The historical experiment also required PDL for AIC kernels within the module. Record which constraints hold for each path. Identify existing implementations without PDL and external library calls separately and check the actual launch protocol. For a single operator change, test affected calls and complete chains. Analysis alone requires no operator rewrites.
+
+| Stage | Work and evidence | When to retain the original path |
+|---|---|---|
+| Individual operators | List library calls, shapes, precision, streams, state and coverage gaps in execution order. Check each result with [aic-operator](../../../aic-operator/SKILL.md), then alternate timing runs with [aic-kernel-optimize](../../../aic-kernel-optimize/SKILL.md) using the same inputs, layouts, cache protocol and timing scope. | Strict reproduction requires bitwise equality and no repeatable kernel slowdown. Report differing bits or elements, the denominator and maximum error. List unverified items separately. Never silently relax precision. |
+| Fusion and stream overlap | Use [aic-fusion](../../../aic-fusion/SKILL.md) to compare the original chain, executable split chain and candidate. Keep predecessors, successors and auxiliary streams. Check [PDL](../../../aic-kernel-optimize/references/pipeline.md#pdl-on-a-single-stream), actual launches, extra copies, state writes, communication and replay. | Retain the split path and a way to disable the change if the chain slows despite a local gain, prefetch overlap disappears, or the original fused call or multi-GPU state changes. |
+| Service | Compare outputs, coverage and performance as described below. Check TPOT, request completion time, throughput and tail latency across instances measured in the same period. | Keep the original path if quality checks fail, the intended implementation never runs, gains fall within noise or only a single GPU was tested. List outstanding checks. |
+
+Keep the raw repeated measurements for each configuration. The historical protocol used at least two rounds. Add alternating trials when variation approaches the observed difference. One historical cold-cache estimate used repeated graph sequences of a 1 GiB read followed by execution, subtracting a read-only control. Record noise in the control itself. Report this separately from write-buffer flushes, warm-cache runs and profiler times.
+
+## Service comparisons and TPOT
+
+Use the caller's existing service and benchmark entry points. The open-source repository includes only [optional framework adapters](../../../../../docs/architecture.md#optional-framework-integrations). To reproduce the historical experiment, confirm host support and workload compatibility with the settings below. Record any deviations separately.
+
+| Item | Historical setup and checks |
+|---|---|
+| Service | 4 GPUs with TP4, one concurrent request, maximum decode graph batch size 1, context limit 131072, static memory fraction 0.8, low-latency path and DSPARK block size 5. Record device loads, clocks and interference per rank. |
+| Requests | Use 55000 random input tokens and 1000 output tokens per request. Run 10 requests after 1 warmup request, with no rate limit. Fix the request sequence, seed 42, ignore_eos, temperature 0 and top_p 1. Verify actual completion lengths and cached prefixes. |
+| Output | Disable simulated acceptance in both configurations and verify the effective server settings. With identical inputs compare output token IDs, the first divergence and acceptance history. Use a simulated acceptance length of 5.5 only in separately labeled, matched performance experiments. |
+| Performance | Remeasure the baseline and candidate on the same host during the same period. The historical protocol used at least two independent service instances per configuration. Keep per-request samples, warmups and anomalies for each instance. Report all runs. |
+| Attribution | Collect a short GPU trace separately. The original experiment sampled the first 10 decode steps. When a prefix is cached, start stage-specific profiling before the request. Check for Prefill events in the decode window. See [profiling tools](../decode-tools.md#optional-local-profiling). |
+
+Report timestamps and denominators per request. With reliable token timestamps and N > 1 output tokens, compute mean TPOT after the first token as `(last token arrival time - first token arrival time) / (N - 1)`. Report N ≤ 1 as unavailable. Compute percentiles across requests. Label total time divided by total intervals as an interval-weighted mean. For multi-token streaming chunks, record chunk sizes and send times. Report chunk delays, engine step times and token intervals separately. A single non-streaming request cannot recover TPOT.
+
+For every round follow [model validation](../validation.md). Record versions, commands, hardware conditions, raw timings, precision, actual matches, fallbacks, artifact locations, unknowns and the decision to enable or disable the change. Flag interference, failures and superseded conclusions. Remove request contents and sensitive paths. If only a local benefit is confirmed, mark the end-to-end impact as unverified.

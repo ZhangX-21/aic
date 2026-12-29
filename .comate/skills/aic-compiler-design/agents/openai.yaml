@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIC Compiler Architecture"
+  short_description: "Review compiler interfaces, dispatch, ownership and fallback"
+  default_prompt: "Use $aic-compiler-design to trace a real call across compiler stages and identify affected code, fallback boundaries and validation evidence."

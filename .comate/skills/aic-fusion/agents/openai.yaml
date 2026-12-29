@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIC Operator Fusion"
+  short_description: "Choose fusion boundaries and verify code and performance"
+  default_prompt: "Use $aic-fusion to check external users and candidate conflicts, implement fusion and verify emission, rejection paths and performance."
