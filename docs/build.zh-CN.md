@@ -1,6 +1,6 @@
 # 从源码编译 AIC
 
-[返回项目首页](../README.md) · [编译器架构](architecture.md)
+[返回项目首页](../README.md) · [常用环境变量](../README.md#configuration) · [编译器架构](architecture.md)
 
 第一次使用时，建议先在 CPU 上运行示例，查看生成的 MLIR。CUDA 和 SGLang 都是可选项。
 
@@ -8,7 +8,7 @@
 
 在 Linux 上用 Git 克隆仓库，进入包含 `aic/`、`scripts/` 和 `.gitmodules` 的仓库根目录。以下命令使用 Bash。需要 Git、支持 C++17 的编译器、Python 开发头文件和足够的磁盘空间。LLVM 源码和中间产物会占用数 GB 以上。
 
-建议使用 Python 3.12。如果已有合适的 PyTorch 环境，可以直接激活它，跳过创建虚拟环境的步骤。
+AIC 要求 PyTorch 2.11 或更高版本，建议使用 Python 3.12。已有兼容环境时，激活该环境并跳过前两条命令。使用 GPU 时，请先在目标环境中安装与机器匹配的 CUDA 版 PyTorch，再执行最后一条命令。
 
 ```bash
 python3.12 -m venv .venv
@@ -16,7 +16,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-[依赖清单](../requirements.txt)包含 PyTorch、islpy、CMake、Ninja 和 MLIR Python 绑定所需的依赖。如果要使用 GPU，建议先在虚拟环境中安装与机器匹配的 CUDA 版 PyTorch，再安装依赖清单。
+[依赖清单](../requirements.txt)包含 PyTorch、islpy、CMake、Ninja 和 MLIR Python 绑定所需的依赖。
 
 ## 2. 编译 LLVM、MLIR 和 AIC Dialect
 
@@ -68,27 +68,42 @@ AIC_TARGET=cpu AIC_TEST_DEVICE=cpu AIC_SCHEDULE=poly python tests/test_m0.py
 
 第一条命令通过 `torch.compile(f, backend=aic.aic_backend)` 编译逐元素计算，并与 PyTorch 比较。第二条命令验证逐元素、广播加法、矩阵乘法和两层神经网络，预期有四行 `PASS`。
 
-部分算子可能回退到 PyTorch。要确认矩阵乘法经过编译，可以对比两种调度生成的 IR。
+**`PASS` 只表示数值结果符合预期。** 即使整个图都回退到 PyTorch eager 模式，四项测试也可能全部通过。要确认 AIC 编译了矩阵乘法，可以对比两种 CPU 调度生成的 IR。
 
 ```bash
 AIC_SCHEDULE=base python examples/matmul.py --dump-dir .cache/base
 AIC_SCHEDULE=poly python examples/matmul.py --dump-dir .cache/poly
 ```
 
-每次运行都会输出两个文件的路径。查看 `0_input.mlir`，基线路径应有 `linalg.matmul`，Poly 路径应有 `scf.for`。查看 `1_llvm.mlir`，两条路径都应包含 `llvm.func`。
+每次运行都会创建独立目录，检查数值结果并输出两个文件的路径。缺少任一文件时，示例会报错。两次生成的 `1_llvm.mlir` 都应包含 `llvm.func`。
+
+查看 `0_input.mlir` 可以判断实际使用的调度。基线路径应有 `linalg.matmul`，Poly 路径应有 `scf.for`。如果 Poly 无法调度某个图，AIC 会打印原因并使用基线路径。
 
 ## 5. 可选的 NVIDIA GPU 验证
 
 CUDA 路径支持计算能力 10.0 和 10.3，部分专用解码内核仅支持 10.0。请准备兼容的 NVIDIA 驱动、CUDA 版 PyTorch 和支持 PTX 8.8 的 CUDA 工具链。
 
 ```bash
-python -c 'import torch; print(torch.cuda.get_device_name(), torch.cuda.get_device_capability())'
-AIC_TARGET=cuda AIC_TEST_DEVICE=cuda AIC_DUMP_DIR=.cache/gpu python tests/test_m0.py
+(
+  set -e
+  python -c 'import torch; print(torch.cuda.get_device_name(), torch.cuda.get_device_capability())'
+  mkdir -p .cache
+  dump=$(mktemp -d .cache/gpu.XXXXXX)
+  echo "GPU dump directory: $dump"
+  AIC_TARGET=cuda AIC_TEST_DEVICE=cuda AIC_DUMP_DIR="$dump" python tests/test_m0.py
+  for file in gpu_kernels.mlir kernels.ptx; do
+    test -s "$dump/$file" || { echo "Missing or empty $dump/$file" >&2; exit 1; }
+  done
+)
 ```
 
-`AIC_TEST_DEVICE` 控制测试把输入放在哪个设备，`AIC_TARGET` 限制编译目标。检查 `.cache/gpu/` 下的 `gpu_kernels.mlir` 与 `kernels.ptx` 可以查看生成的 GPU 代码。多个图共用输出目录时，后续结果可能覆盖之前的文件。
+每次测试都创建新目录，避免误用上次生成的文件。`gpu_kernels.mlir` 和 `kernels.ptx` 非空说明 AIC 为至少一个图生成了 GPU 代码。同一次测试中，后续图可能覆盖之前的文件。
+
+`AIC_TEST_DEVICE` 指定测试模型和输入所在的设备。`AIC_TARGET` 只限制编译目标，不会移动张量。`AIC_SCHEDULE` 控制 CPU 调度。要在 CUDA 上跳过 Direct 路径，请设置 `AIC_COMPILE_MODE=poly`。更多选项见[常用环境变量](../README.md#configuration)。
 
 ## 6. 回归与排查
+
+请在完整构建后的 Git 仓库根目录执行以下命令。方言测试和审计脚本依赖 `build/bin/mlir-translate` 和 `build/bin/opt`，部分测试还会读取 `build/tools/mlir/include/` 下生成的头文件。
 
 ```bash
 python -m pip install 'pytest>=9'

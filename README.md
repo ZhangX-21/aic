@@ -1,12 +1,14 @@
 # AIC
 
-AIC is an experimental `torch.compile` backend that turns PyTorch tensor programs into native CPU code and NVIDIA GPU kernels. It represents tensor operations in MLIR Linalg and uses isl to analyze dependencies and schedule loop nests.
+**AIC (AI Compiler / AI Code)** is an AI compiler driven by large language models and designed to improve continuously. Its optimization loop analyzes computation graphs to identify recurring patterns, fuses compatible operators, and automatically generates high-performance GPU kernels.
 
-[Build from source](#build-from-source) · [Run on CPU](#run-on-cpu) · [Inspect the IR](#inspect-the-ir) · [CUDA](#run-on-nvidia-gpus) · [Architecture](docs/architecture.md) · [中文编译指南](docs/build.zh-CN.md)
+AIC integrates with PyTorch through `torch.compile` and targets both CPUs and NVIDIA GPUs.
+
+[Build from source](#build-from-source) · [Run on CPU](#run-on-cpu) · [Inspect the IR](#inspect-the-ir) · [CUDA](#run-on-nvidia-gpus) · [Configuration](#configuration) · [Architecture](docs/architecture.md) · [中文编译指南](docs/build.zh-CN.md)
 
 ## A first program
 
-Pass `aic.aic_backend` to PyTorch. The first call compiles the function for the input tensors.
+After [building and activating AIC](#build-from-source), pass `aic.aic_backend` to PyTorch. On the first call, AIC tries to compile the graph or its supported regions.
 
 ```python
 import torch
@@ -32,12 +34,19 @@ PyTorch → torch.compile → ATen FX → MLIR Linalg
                                       └── NVIDIA  → Direct or Poly   → NVPTX → CUDA kernels
 ```
 
-The importer defines the computation. Fusion groups compatible operations. The polyhedral scheduler derives iteration domains and access relations from Linalg. The GPU backend can also select specialized implementations for patterns such as matrix multiplication. Both paths share the same logical representation.
+The importer represents tensor operations in MLIR Linalg. Fusion groups compatible operations. The polyhedral scheduler uses isl to analyze dependencies and schedule loop nests. The GPU backend can also select specialized implementations for patterns such as matrix multiplication. Both paths share the same logical representation.
 
-| Target | Scope |
-| --- | --- |
-| CPU | Baseline MLIR lowering and optional polyhedral scheduling. Start with the FP32 examples below. |
-| NVIDIA GPU | Compute capabilities 10.0 and 10.3. Some specialized decode kernels require 10.0. |
+<details>
+<summary>How Direct and Poly share NVIDIA matrix multiplication kernels</summary>
+
+![Direct and Poly share scheduling, lowering and code generation before packaging kernels for the CUDA runtime.](docs/images/operator-architecture.svg)
+
+</details>
+
+| Target | Examples | Limits |
+| --- | --- | --- |
+| CPU | [FP32 arithmetic, broadcasting, matrix multiplication and MLP](tests/test_m0.py) | The CPU backend skips graphs with BF16 or FP8 E4M3FN inputs or outputs. |
+| NVIDIA GPU | FP32 matrix multiplication and [RMSNorm in FP32, FP16 and BF16](tests/codegen/test_linalg_entry.py) | Compute capabilities 10.0 and 10.3. Some specialized decode kernels require 10.0. |
 
 Operator, precision, and shape support vary by target. The [module](aic/module/) and [integration](aic/integration/) packages include optional model and framework adapters. They can require specific external operator schemas, distributed resources, and compatible SGLang interfaces. The CPU examples run without SGLang.
 
@@ -47,7 +56,7 @@ Clone the repository with Git on Linux so the build can initialize its LLVM subm
 
 ### 1. Set up Python
 
-Python 3.12 is recommended. If you already have a compatible PyTorch environment, activate it and start at the dependency installation step.
+AIC requires PyTorch 2.11 or newer. Python 3.12 is recommended. If you already have a compatible environment, activate it and skip the first two commands. For CUDA, install the matching CUDA build of PyTorch before running the last command.
 
 ```bash
 python3.12 -m venv .venv
@@ -55,7 +64,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-[requirements.txt](requirements.txt) includes PyTorch, islpy, CMake, Ninja, and the dependencies of the MLIR Python bindings. For CUDA, install the PyTorch build for your platform before installing the remaining dependencies.
+[requirements.txt](requirements.txt) includes PyTorch, islpy, CMake, Ninja, and the dependencies of the MLIR Python bindings.
 
 ### 2. Build LLVM, MLIR and the AIC dialect
 
@@ -98,6 +107,8 @@ AIC_TARGET=cpu AIC_TEST_DEVICE=cpu AIC_SCHEDULE=poly python tests/test_m0.py
 
 The example prints `The result matches PyTorch eager execution.` The smoke test reports `PASS` for elementwise arithmetic, broadcast addition, matrix multiplication and a two-layer neural network.
 
+**A `PASS` only checks numerical agreement.** All four checks can pass even if PyTorch runs the entire graph eagerly. Use the [IR example](#inspect-the-ir) to verify CPU compilation.
+
 ## Inspect the IR
 
 Compare the same FP32 matrix product under two CPU schedules.
@@ -107,7 +118,9 @@ AIC_SCHEDULE=base python examples/matmul.py --dump-dir .cache/base
 AIC_SCHEDULE=poly python examples/matmul.py --dump-dir .cache/poly
 ```
 
-Each run prints the paths of two files in a fresh directory. In `0_input.mlir`, look for `linalg.matmul` with the baseline schedule and `scf.for` with the polyhedral schedule. In `1_llvm.mlir`, look for `llvm.func` after lowering. The example checks the numerical result and fails if either file is missing.
+Each run checks the numerical result and prints the paths of two files in a fresh directory. The example fails if either file is missing. Look for `llvm.func` in both copies of `1_llvm.mlir`.
+
+To see which schedule ran, inspect `0_input.mlir`. Expect `linalg.matmul` with `base` and `scf.for` with `poly`. If Poly cannot schedule a graph, AIC prints the reason and uses the baseline schedule.
 
 Read the [architecture guide](docs/architecture.md) to follow this example through the importer, scheduler, code generator and runtime.
 
@@ -116,25 +129,49 @@ Read the [architecture guide](docs/architecture.md) to follow this example throu
 Use a supported device, CUDA-enabled PyTorch, a compatible NVIDIA driver, and a CUDA toolkit with PTX 8.8 support. Make the toolkit binaries and driver libraries visible to the shell. Check the device before running the smoke test.
 
 ```bash
-python -c 'import torch; print(torch.cuda.get_device_name(), torch.cuda.get_device_capability())'
-AIC_TARGET=cuda AIC_TEST_DEVICE=cuda AIC_DUMP_DIR=.cache/gpu python tests/test_m0.py
+(
+  set -e
+  python -c 'import torch; print(torch.cuda.get_device_name(), torch.cuda.get_device_capability())'
+  mkdir -p .cache
+  dump=$(mktemp -d .cache/gpu.XXXXXX)
+  echo "GPU dump directory: $dump"
+  AIC_TARGET=cuda AIC_TEST_DEVICE=cuda AIC_DUMP_DIR="$dump" python tests/test_m0.py
+  for file in gpu_kernels.mlir kernels.ptx; do
+    test -s "$dump/$file" || { echo "Missing or empty $dump/$file" >&2; exit 1; }
+  done
+)
 ```
 
-Inspect `.cache/gpu/gpu_kernels.mlir` and `.cache/gpu/kernels.ptx` for the generated GPU code. Later graphs can overwrite files in the same directory.
+The fresh directory prevents old files from passing the check. The two files confirm that AIC generated GPU code for at least one graph. Later graphs can overwrite earlier dumps within the same run.
 
-Without `AIC_TARGET`, AIC follows the input tensors. Setting the target restricts compilation to that device type. It does not move tensors between devices.
+## Configuration
+
+Set these variables before starting Python. The [backend](aic/backend.py) reads several of them when it first loads.
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `AIC_TARGET` | Input device | Restrict compilation to `cpu` or `cuda`. Tensors stay on their original device. |
+| `AIC_TEST_DEVICE` | `cpu` | Select the device for the model and inputs in [the smoke test](tests/test_m0.py). |
+| `AIC_SCHEDULE` | `base` | Select CPU baseline lowering or request polyhedral scheduling with `poly`. |
+| `AIC_COMPILE_MODE` | `auto` | On CUDA, `auto` and `direct` try Direct first and can fall back to Poly. Set `poly` to skip Direct. |
+| `AIC_COMPUTE_REGIONS` | `0` | Set to `1` to preserve supported [operator boundaries](docs/architecture.md#operator-boundaries) for CUDA fusion. |
+| `AIC_DUMP_DIR` | Unset | Write MLIR and, on CUDA, PTX to a directory. Use `1` for `.cache/aic_dump`. |
+| `AIC_DUMP_FX` | Unset | Write FX graphs to the specified directory. |
+| `AIC_EAGER_OPS` | Unset | Keep selected operations in PyTorch eager mode, for example `aten.mm,aten.addmm`. |
 
 ## Tests and benchmarks
 
+Run these commands from a Git checkout after a full build. The dialect tests and audit use `build/bin/mlir-translate` and `build/bin/opt`. The tests also read generated headers under `build/tools/mlir/include/`.
+
 ```bash
 python -m pip install 'pytest>=9'
-python -m pytest -q tests
+python -m pytest -q -rs tests
 python scripts/audit_compiler_paths.py --check
 python scripts/audit_dialects.py --check
 python benchmarks/cpu_matmul.py --size 128
 ```
 
-Some tests require multiple GPUs or optional framework packages. Run pytest with `-rs` to list the reasons for skipped tests. The [CPU benchmark](benchmarks/cpu_matmul.py) checks the generated IR and result before timing warm calls on one thread. See [CONTRIBUTING.md](CONTRIBUTING.md) for regression and performance checks.
+Some tests require a supported GPU, multiple GPUs or optional framework packages. The `-rs` flag lists the reasons for skipped tests. The [CPU benchmark](benchmarks/cpu_matmul.py) checks the generated IR and result before timing warm calls on one thread. See [CONTRIBUTING.md](CONTRIBUTING.md) for regression and performance checks.
 
 ## Troubleshooting
 
